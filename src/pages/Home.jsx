@@ -33,18 +33,18 @@ import { Pagination } from "swiper/modules";
 export default function Home() {
   const [showSwiper, setShowSwiper] = useState(false);
   const [bookings, setBookings] = useState([]);
-   useEffect(() => {
-     const fetchBookingData = async () => {
-       try {
-         const bookingData = await fetchBookingUser();
-         setBookings(bookingData);
-       } catch (error) {
-         console.error("Error fetching bookings:", error);
-       }
-     };
+  useEffect(() => {
+    const fetchBookingData = async () => {
+      try {
+        const bookingData = await fetchBookingUser();
+        setBookings(bookingData);
+      } catch (error) {
+        console.error("Error fetching bookings:", error);
+      }
+    };
 
-     fetchBookingData();
-   }, []);
+    fetchBookingData();
+  }, []);
 
   useEffect(() => {
     const handleResize = () => {
@@ -224,7 +224,7 @@ export default function Home() {
                       Start:
                     </label>
                     <input
-                      type="datetime-local"
+                      type="date"
                       id="start_time"
                       name="start_time"
                       className="w-full border-gray-300 rounded-lg px-4 py-2"
@@ -253,7 +253,7 @@ export default function Home() {
                       End:
                     </label>
                     <input
-                      type="datetime-local"
+                      type="date"
                       id="end_time"
                       name="end_time"
                       className="w-full border-gray-300 rounded-lg px-4 py-2"
@@ -343,9 +343,9 @@ export default function Home() {
                         >
                           <div>
                             <img
-                              src={`http://localhost/Kingrooms/public/storage/rooms/${roomItem.image_room}`}
+                              src={`${roomItem.image_room}`}
                               alt=""
-                              className="w-full h-32 rounded-xl bg-slate-100 object-contain"
+                              className="w-full h-32 rounded-xl bg-slate-100 object-cover"
                             />
                           </div>
                           <div>
@@ -389,9 +389,9 @@ export default function Home() {
               >
                 <div>
                   <img
-                    src={`http://localhost/Kingrooms/public/storage/rooms/${room.image_room}`}
+                    src={`${room.image_room}`}
                     alt=""
-                    className="w-full h-32 rounded-xl bg-slate-100 object-contain"
+                    className="w-full h-32 rounded-xl bg-slate-100 object-cover"
                   />
                 </div>
                 <div>
@@ -432,9 +432,9 @@ export default function Home() {
                   <div className="grid px-4 py-7 border-slate-700 rounded-xl space-y-2 shadow-2xl h-96 over sm:h-auto">
                     <div>
                       <img
-                        src={`http://localhost/Kingrooms/public/storage/rooms/${room.image_room}`}
+                        src={`${room.image_room}`}
                         alt=""
-                        className="w-full h-40 rounded-xl bg-slate-100 object-contain"
+                        className="w-full h-40 rounded-xl bg-slate-100 object-cover"
                       />
                     </div>
                     <div>
@@ -467,7 +467,7 @@ export default function Home() {
           )}
           <button onClick={click} className="px-5 py-1  pt-10">
             <h1 className="shadow-xl text-white w-32 mx-auto text-xl rounded-2xl bg-red-800 sm:grid hidden">
-              Show All
+              {/* Show All */}
             </h1>
           </button>
         </div>
@@ -516,7 +516,7 @@ export default function Home() {
               </th>
               <th className="px-6 py-4 whitespace-nowrap text-left">Reason</th>
               <th className="px-6 py-4 whitespace-nowrap text-left">
-                Tanggal Booking
+                Booking Room
               </th>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">

@@ -9,6 +9,7 @@ import {
   MenuIcon,
   LogoutIcon,
   DotsHorizontalIcon,
+  PlusCircleIcon
 } from "@heroicons/react/outline";
 
 export default function Room() {
@@ -17,6 +18,7 @@ export default function Room() {
   const [editingRoom, setEditingRoom] = useState(null);
   const [rooms, setRooms] = useState([]); // State untuk menyimpan data ruangan
   const [showOptions, setShowOptions] = useState([]);
+  const [add, isAdding] = useState(false);
   const toggleOptions = (index) => {
     const newShowOptions = [...showOptions];
     newShowOptions[index] = !newShowOptions[index];
@@ -37,6 +39,10 @@ export default function Room() {
 
     fetchRoomData(); // Panggil fungsi fetchRoomData saat komponen dimount
   }, []);
+
+  const handleAddClick = () => {
+    isAdding(true)
+  }
 
   const handleEditClick = (roomId) => {
     const selectedRoom = rooms.find((room) => room.id === roomId);
@@ -178,7 +184,7 @@ export default function Room() {
             </div>
           </nav>
           <section className="flex-grow relative w-96 overflow-x-auto sm:w-auto">
-            <div className="flex px-3 sm:px-5">
+            {/* <div className="flex px-3 sm:px-5">
               <div>
                 <div className="mx-auto mt-10 flex"></div>
                 <div className="flex mx-auto">
@@ -189,7 +195,7 @@ export default function Room() {
                   />
                 </div>
               </div>
-            </div>
+            </div> */}
             {/* Tabel ruangan */}
 
             <div className="relative shadow-xl sm:rounded-lg mx-5 my-6 overflow-auto">
@@ -214,7 +220,15 @@ export default function Room() {
                     <th scope="col" className="px-6 py-3">
                       Status Room
                     </th>
-                    <th scope="col" className="px-6 py-3"></th>
+                    <th scope="col" className="px-6 py-3">
+                      <button>
+                        <PlusCircleIcon
+                          onClick={handleAddClick}
+                          className="h-6 w-6 transition-transform duration-700"
+                          style={{ color: "blue" }}
+                        ></PlusCircleIcon>
+                      </button>
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -232,7 +246,8 @@ export default function Room() {
                       </th>
                       <td className="px-6 py-4">
                         <img
-                          src={`http://localhost/Kingrooms/public/storage/rooms/${room.image_room}`}
+                          src={`${room.image_room}`}
+                          className="w-20 h-20 object-cover"
                         />
                       </td>
                       <td className="px-6 py-4">{room.description_room}</td>
@@ -247,9 +262,7 @@ export default function Room() {
                             <button onClick={() => handleEditClick(room.id)}>
                               Edit
                             </button>
-                            <button
-                              onClick={() => handleDeleteClick(room.id)}
-                            >
+                            <button onClick={() => handleDeleteClick(room.id)}>
                               Delete
                             </button>
                           </div>
@@ -271,63 +284,39 @@ export default function Room() {
           onSubmit={handleFormSubmit}
         />
       )}
+      {
+       add && (<AddRoomForm onClose={() => isAdding(false)}/>)
+      }
     </>
   );
 }
 
-function EditRoomForm({ room, onChange, onChangeImage, onSubmit }) {
+
+function EditRoomForm({ room, onChange, onChangeImage, onSubmit, isAdding }) {
   const [nameRoom, setNameRoom] = useState(room.name_room);
   const [descriptionRoom, setDescriptionRoom] = useState(room.description_room);
   const [slug, setSlug] = useState(room.slug);
   const [statusRoom, setStatusRoom] = useState(room.status_room);
   const [errors, setErrors] = useState([]);
+  const [imageRoom, setImageRoom] = useState("");
 
-  // Menggunakan useEffect untuk mengatur nilai awal imageRoom
   useEffect(() => {
-    // Check jika room.image_room tidak kosong
     if (room.image_room) {
-      // Set nilai imageRoom dengan base64 dari room.image_room
       setImageRoom(`data:image/jpeg;base64,${room.image_room}`);
     }
   }, [room.image_room]);
 
-  const [imageRoom, setImageRoom] = useState("");
-
-  const { id } = useParams();
   const handleFileChange = (e) => {
     onChangeImage(e); // Memanggil fungsi onChangeImage yang diterima dari props
     setImageRoom(URL.createObjectURL(e.target.files[0])); // Menampilkan gambar yang akan diupload
-  };
-  const navigate = useNavigate();
-  const updatePost = async (e) => {
-    e.preventDefault();
-
-    //init FormData
-    const formData = new FormData();
-
-    //append data
-    formData.append("image_room", imageRoom);
-    formData.append("name_room", nameRoom);
-    formData.append("description_room", descriptionRoom);
-    formData.append("status_room", statusRoom);
-    formData.append("_method", "PUT");
-
-    //send data with API
-    await Api.post(`/api/admin/rooms/${id}`, formData)
-      .then(() => {
-        //redirect to posts index
-        navigate("/posts");
-      })
-      .catch((error) => {
-        //set errors response to state "errors"
-        setErrors(error.response.data);
-      });
   };
 
   return (
     <div className="fixed top-0 left-0 w-full h-full bg-gray-500 bg-opacity-75 flex justify-center items-center z-20">
       <div className="bg-white p-8 rounded-lg shadow-md">
-        <h2 className="text-xl font-semibold mb-4">Edit Booking</h2>
+        <h2 className="text-xl font-semibold mb-4">
+          {isAdding ? "Add Room" : "Edit Room"}
+        </h2>
         <form onSubmit={onSubmit}>
           <div className="mb-4">
             <label
@@ -343,7 +332,7 @@ function EditRoomForm({ room, onChange, onChangeImage, onSubmit }) {
               value={nameRoom}
               onChange={(e) => {
                 setNameRoom(e.target.value);
-                onChange(e); // Memanggil fungsi onChange yang diterima dari props
+                onChange(e);
               }}
               className="w-full px-3 py-2 border rounded-md focus:outline-none focus:border-blue-500"
             />
@@ -360,9 +349,11 @@ function EditRoomForm({ room, onChange, onChangeImage, onSubmit }) {
               onChange={handleFileChange}
               className="w-full px-3 py-2 border rounded-md focus:outline-none focus:border-blue-500"
             />
-            
-              <img src={`http://localhost/Kingrooms/public/storage/rooms/${imageRoom}`} alt="Room" className="w-40 h-40 mt-2" />
-        
+            <img
+              src={`${imageRoom}`}
+              alt="Room"
+              className="w-40 h-40 mt-2 "
+            />
             <label
               htmlFor="description_room"
               className="block text-gray-700 font-semibold mb-2"
@@ -376,7 +367,7 @@ function EditRoomForm({ room, onChange, onChangeImage, onSubmit }) {
               value={descriptionRoom}
               onChange={(e) => {
                 setDescriptionRoom(e.target.value);
-                onChange(e); // Memanggil fungsi onChange yang diterima dari props
+                onChange(e);
               }}
               className="w-full px-3 py-2 border rounded-md focus:outline-none focus:border-blue-500"
             />
@@ -393,7 +384,7 @@ function EditRoomForm({ room, onChange, onChangeImage, onSubmit }) {
               value={slug}
               onChange={(e) => {
                 setSlug(e.target.value);
-                onChange(e); // Memanggil fungsi onChange yang diterima dari props
+                onChange(e);
               }}
               className="w-full px-3 py-2 border rounded-md focus:outline-none focus:border-blue-500"
             />
@@ -410,7 +401,7 @@ function EditRoomForm({ room, onChange, onChangeImage, onSubmit }) {
               value={statusRoom}
               onChange={(e) => {
                 setStatusRoom(e.target.value);
-                onChange(e); // Memanggil fungsi onChange yang diterima dari props
+                onChange(e);
               }}
               className="w-full px-3 py-2 border rounded-md focus:outline-none focus:border-blue-500"
             />
@@ -418,10 +409,142 @@ function EditRoomForm({ room, onChange, onChangeImage, onSubmit }) {
           <div className="flex justify-end">
             <button
               type="submit"
-              onChange={updatePost}
               className="px-4 py-2 bg-blue-500 text-white rounded-lg shadow-md hover:bg-blue-600"
             >
-              Save Changes
+              {isAdding ? "Add Room" : "Save Changes"}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+function AddRoomForm({ onSubmit, isAdding, onClose}) {
+  // const [nameRoom, setNameRoom] = useState(room.name_room);
+  // const [descriptionRoom, setDescriptionRoom] = useState(room.description_room);
+  // const [slug, setSlug] = useState(room.slug);
+  // const [statusRoom, setStatusRoom] = useState(room.status_room);
+  // const [errors, setErrors] = useState([]);
+  // const [imageRoom, setImageRoom] = useState("");
+
+  // useEffect(() => {
+  //   if (room.image_room) {
+  //     setImageRoom(`data:image/jpeg;base64,${room.image_room}`);
+  //   }
+  // }, [room.image_room]);
+
+  // const handleFileChange = (e) => {
+  //   onChangeImage(e); // Memanggil fungsi onChangeImage yang diterima dari props
+  //   setImageRoom(URL.createObjectURL(e.target.files[0])); // Menampilkan gambar yang akan diupload
+  // };
+
+  return (
+    <div className="fixed top-0 left-0 w-full h-full bg-gray-500 bg-opacity-75 flex justify-center items-center z-20">
+      <div className="bg-white p-8 rounded-lg shadow-md">
+        <h2 className="text-xl font-semibold mb-4">
+          {isAdding ? "Add Room" : "Edit Room"}
+        </h2>
+        <form onSubmit={onSubmit}>
+          <div className="mb-4">
+            <label
+              htmlFor="name_room"
+              className="block text-gray-700 font-semibold mb-2"
+            >
+              Name Room
+            </label>
+            <input
+              type="text"
+              // id="name_room"
+              // name="name_room"
+              // value={nameRoom}
+              // onChange={(e) => {
+              //   setNameRoom(e.target.value);
+              //   onChange(e);
+              // }}
+              className="w-full px-3 py-2 border rounded-md focus:outline-none focus:border-blue-500"
+            />
+            <label
+              htmlFor="image_room"
+              className="block text-gray-700 font-semibold mb-2"
+            >
+              Image Room
+            </label>
+            <input
+              type="file"
+              // id="image_room"
+              // name="image_room"
+              // onChange={handleFileChange}
+              className="w-full border rounded-md focus:outline-none focus:border-blue-500"
+            />
+            {/* <img
+              //src={`http://localhost/Kingrooms/public/storage/rooms/${imageRoom}`}
+              alt="Room"
+              className="w-40 h-40 mt-2"
+            /> */}
+            <label
+              htmlFor="description_room"
+              className="block text-gray-700 font-semibold mb-2"
+            >
+              Description Room
+            </label>
+            <input
+              type="text"
+              // id="description_room"
+              // name="description_room"
+              // value={descriptionRoom}
+              // onChange={(e) => {
+              //   setDescriptionRoom(e.target.value);
+              //   onChange(e);
+              // }}
+              className="w-full px-3 py-2 border rounded-md focus:outline-none focus:border-blue-500"
+            />
+            <label
+              htmlFor="slug"
+              className="block text-gray-700 font-semibold mb-2"
+            >
+              Slug
+            </label>
+            <input
+              type="text"
+              // id="slug"
+              // name="slug"
+              // value={slug}
+              // onChange={(e) => {
+              //   setSlug(e.target.value);
+              //   onChange(e);
+              // }}
+              className="w-full px-3 py-2 border rounded-md focus:outline-none focus:border-blue-500"
+            />
+            <label
+              htmlFor="status"
+              className="block text-gray-700 font-semibold mb-2"
+            >
+              Status
+            </label>
+            <input
+              type="text"
+              // id="status"
+              // name="status"
+              // value={statusRoom}
+              // onChange={(e) => {
+              //   setStatusRoom(e.target.value);
+              //   onChange(e);
+              // }}
+              className="w-full px-3 py-2 border rounded-md focus:outline-none focus:border-blue-500"
+            />
+          </div>
+          <div className="flex justify-end space-x-2">
+            <button
+            onClick={onClose}
+             className="px-4 py-2 bg-red-500 text-white rounded-lg shadow-md hover:bg-red-600">
+              back
+            </button>
+            <button
+              type="submit"
+              className="px-4 py-2 bg-blue-500 text-white rounded-lg shadow-md hover:bg-blue-600"
+            >
+              {isAdding ? "Add Room" : "Save Changes"}
             </button>
           </div>
         </form>

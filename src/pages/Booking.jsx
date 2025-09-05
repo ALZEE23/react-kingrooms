@@ -5,7 +5,7 @@ import { fetchBookings,deleteBooking } from "../api/Api";
 import Sidebar from "../components/Sidebar";
 import Api from "../api/Api";
 import NavLink from "@/components/NavLink";
-import { LogoutIcon, MenuIcon } from "@heroicons/react/outline";
+import { LogoutIcon, MenuIcon, PlusCircleIcon } from "@heroicons/react/outline";
 import { DotsHorizontalIcon } from "@radix-ui/react-icons";
 
 export default function Booking() {
@@ -180,7 +180,14 @@ export default function Booking() {
                     <th scope="col" className="px-6 py-3">
                       Status
                     </th>
-                    <th scope="col" className="px-6 py-3"></th>
+                    <th scope="col" className="px-6 py-3">
+                      <button>
+                        <PlusCircleIcon
+                          className="h-6 w-6 transition-transform duration-700"
+                          style={{ color: "blue" }}
+                        ></PlusCircleIcon>
+                      </button>
+                    </th>
                   </tr>
                 </thead>
                 <tbody>

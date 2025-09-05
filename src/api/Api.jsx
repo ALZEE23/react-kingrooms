@@ -3,7 +3,7 @@
 import axios from "axios";
 import Cookies from "js-cookie";
 
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = "https://kingrooms.ddev.site";
 
 const Api = axios.create({
   baseURL: API_URL,
@@ -44,7 +44,7 @@ export { setAuthToken };
 
 // Function to login
 export const login = async (email, password) => {
-  const response = await Api.post("/api/login", { email, password }).catch(
+  const response = await Api.post("/api/login", { email,  password }).catch(
     (error) => {
       throw error;
     }
